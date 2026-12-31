@@ -30,9 +30,14 @@ def depth(im):
     x=np.asarray(im.resize((518,518),Image.BICUBIC)).astype('f4')/255; x=((x-[.485,.456,.406])/[.229,.224,.225]).transpose(2,0,1)[None].astype('f4'); d=dep.run(None,{'l_x_':x})[0][0]; lo,hi=np.percentile(d,[1,99]); return ((d-lo)/(hi-lo+1e-6)).clip(0,1)
 def mend(im,boxes):   # 种子留下的细白划痕：只挑比周围亮的细线，用四周的颜料补上，再还给它一点笔触颗粒
     import cv2
-    a=np.asarray(im).copy(); H,W=a.shape[:2]; g=cv2.cvtColor(a,cv2.COLOR_RGB2GRAY); th=cv2.morphologyEx(g,cv2.MORPH_TOPHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15))); m=np.zeros((H,W),'u1')
-    for x0,y0,x1,y1,*k in boxes: q=np.s_[int(y0*H):int(y1*H),int(x0*W):int(x1*W)]; m[q]=(th[q]>(k[0] if k else 14))*255
+    a=np.asarray(im).copy(); H,W=a.shape[:2]; g=cv2.cvtColor(a,cv2.COLOR_RGB2GRAY); th=cv2.morphologyEx(g,cv2.MORPH_TOPHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15))); bh=cv2.morphologyEx(g,cv2.MORPH_BLACKHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(35,35))); m=np.zeros((H,W),'u1')   # 阈值写负数＝挑暗的笔画（假字）
+    for x0,y0,x1,y1,*k in boxes: q=np.s_[int(y0*H):int(y1*H),int(x0*W):int(x1*W)]; v=k[0] if k else 14; m[q]=np.maximum(m[q],((th[q]>v) if v>0 else (bh[q]>-v))*np.uint8(255))
     m=cv2.dilate(m,np.ones((5,5),'u1')); b=cv2.inpaint(a,m,5,cv2.INPAINT_TELEA); f=np.roll(a.astype('f4')-cv2.GaussianBlur(a,(0,0),2).astype('f4'),(-46,-40),(0,1)); k=cv2.GaussianBlur(m,(0,0),1.5)[...,None]/255.; return Image.fromarray((a*(1-k)+(b+f.clip(-9,9))*k).clip(0,255).astype('u1'))
+def douse(im,L):   # 把一块地方的灯光熄掉：暖黄压回周围的灰
+    a=np.asarray(im).astype('f4'); H,W=a.shape[:2]
+    for x0,y0,x1,y1 in L:
+        m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rectangle((x0*W,y0*H,x1*W,y1*H),fill=255); m=np.asarray(m.filter(ImageFilter.GaussianBlur(W*.02))).astype('f4')/255; warm=np.clip((a[...,0]-a[...,2]-18)/70,0,1)*m; lum=a@np.array([.3,.59,.11],'f4'); t=np.minimum(lum,92+lum*.12)[...,None]*np.array([1.03,1.0,.93],'f4'); a=a*(1-warm[...,None])+t*warm[...,None]
+    return Image.fromarray(a.clip(0,255).astype('u1'))
 def clone(im,L):   # 仿制图章：[目标中心x,y, 半径rx,ry, 取样偏移dx,dy]
     W,H=im.size
     for x,y,rx,ry,dx,dy in L:
@@ -51,7 +56,7 @@ for n,j in A.items():
     if only and n not in only: continue
     src=f"{P}/{j.get('src',n)}.png"; dst=f'{OUT}/{n}.webp'
     if not os.path.exists(src) or (not only and os.path.exists(dst) and os.path.getmtime(dst)>os.path.getmtime(src)): continue
-    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
+    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=douse(im,j['douse']) if j.get('douse') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
     if j.get('flip'): im=im.transpose(Image.FLIP_LEFT_RIGHT)
     big=enlarge(im,j.get('w',1240)); big.save(dst,quality=j.get('q',83),method=5)
     mw=512; mh=round(512*im.height/im.width); d=Image.fromarray((depth(im)*255).astype('u1')).resize((mw,mh),Image.BICUBIC).filter(ImageFilter.GaussianBlur(j.get('soft',3)))
