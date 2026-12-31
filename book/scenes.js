@@ -54,7 +54,7 @@ V.counter=T=>{ const dish=T.w('p1s3','盐煮笋')-.6,inn=T.w('p1s4','长衫')-.7
     S('inner',[[0,[.5,.52,1.03]],[12,[.52,.44,1.26]]],{at:inn,glow:.4,mist:.06,mcol:[.6,.5,.34]})]),
     ...steam(e,'counter',AT.counter.steam,on(e.t,0,dish,1)),...steam(e,'bowl',AT.bowl.steam,on(e.t,dish+.6,inn+.6))],
   over:e=>fx.dust(e,{a:.30,n:26}),
-  bedList:['tavern','simmer'],beds:t=>({tavern:.75*(1-.65*ramp(t,inn,inn+2)),simmer:.35*(1-ramp(t,inn,inn+1))}),cues:[{path:'tavern',at:.4,len:27,gain:.62}],
+  bedList:['tavern','simmer'],beds:t=>({tavern:.75*(1-.65*ramp(t,inn,inn+2)),simmer:.35*(1-ramp(t,inn,inn+1))}),cues:[{path:'tavern-tune',at:.4,len:27,gain:.62}],
   sfx:[{at:cash,path:'cash4',gain:.55,pan:.2},{at:T.w('p1s2','喝了')-.1,path:'bowl2',gain:.45,pan:-.3},{at:dish+.7,path:'bowl1',gain:.5},{at:inn+.3,path:'cloth',gain:.4}]}};
 
 V.warm=T=>{ const po=T.w('p2s3','亲眼')-.7,bo=T.w('p2s4','掌柜')-.4,b2=T.s('p3s1')-1.0,c2=T.s('p3s3')-.5,k=T.s('p3s4')-.5; return{
