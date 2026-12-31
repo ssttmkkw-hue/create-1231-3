@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>孔乙己 · 鲁迅｜有声插画读本</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0908">
+<meta name="description" content="鲁迅《孔乙己》全文，朗读、油画与配乐，约十二分钟。">
+<!-- 分享卡片；微信要求图片是完整网址 -->
+<meta property="og:type" content="website"><meta property="og:title" content="孔乙己 · 鲁迅｜有声插画读本"><meta property="og:description" content="温一碗酒，听完这个故事。全文朗读，约十二分钟，戴上耳机。"><meta property="og:url" content="https://ssttmkkw-hue.github.io/create-1231-3/"><meta property="og:image" content="https://ssttmkkw-hue.github.io/create-1231-3/share.jpg">
+<meta itemprop="name" content="孔乙己 · 鲁迅｜有声插画读本"><meta itemprop="description" content="温一碗酒，听完这个故事。全文朗读，约十二分钟，戴上耳机。"><meta itemprop="image" content="https://ssttmkkw-hue.github.io/create-1231-3/share.jpg">
+<meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><meta name="full-screen" content="yes"><meta name="x5-fullscreen" content="true">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="孔乙己">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="engine/engine.css">
+</head>
+<body data-mode="story">
+<div id="stage"><canvas id="paint"></canvas><canvas id="over"></canvas><div id="letters"></div><p id="wait">墨还没干……</p></div>
+<section id="back"><p>上次听到</p><h2></h2><button class="lead" id="goon">接着听</button><button class="quiet" id="restart">从头开始</button></section>
+<section id="cover"><div class="in"><h1>孔乙己　鲁迅</h1><button id="open" class="lead">温一碗酒</button><button id="resume" hidden>接着听：<em></em></button><p class="fine">全文朗读，约<span id="mins">十二</span>分钟　·　<button class="quiet" id="onlyread">只看原文</button></p></div></section>
+<section id="read"><article><header><h1>孔乙己</h1><p>鲁迅</p></header><div id="pages"></div>
+<footer id="colophon"></footer></article></section>
+<nav id="bar" aria-label="播放">
+  <span id="where"></span>
+  <div class="seekrow"><span id="now">0:00</span><div class="track"><div id="ticks"></div><input id="seek" type="range" min="0" max="1000" step="0.5" value="0" aria-label="进度"></div><span id="left"></span></div>
+  <div class="row">
+    <div class="side"><button data-panel="scenes" aria-expanded="false">粉板</button><button id="toread"><span>原文</span></button></div>
+    <div class="keys"><button id="prev" aria-label="前一句"><svg viewBox="0 0 24 24"><path d="M14.5 6l-7 6 7 6"/></svg></button><button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.200c3.800 2 7.400 4.300 11 6.800-3.600 2.500-7.200 4.800-11 6.800z"/><path class="pa" d="M8.500 5.500v13M15.500 5.500v13"/></svg></button><button id="next" aria-label="后一句"><svg viewBox="0 0 24 24"><path d="M9.500 6l7 6-7 6"/></svg></button></div>
+    <div class="side r"><button data-panel="settings" aria-expanded="false">语速</button><button id="full">全屏</button></div>
+  </div>
+</nav>
+<div id="shade"></div>
+<aside class="panel" id="scenes" aria-label="目录"><button class="x" aria-label="关">×</button><h3>粉板</h3><ol id="scenelist"></ol></aside>
+<aside class="panel" id="settings" aria-label="语速"><button class="x" aria-label="关">×</button><h3>语速</h3><div id="rate"></div></aside>
+<div id="note" role="dialog"></div>
+<div id="epi"><button id="again">再听一遍</button><button id="epiread">看原文</button></div>
+<script src="engine/core.js"></script><script src="engine/audio.js"></script><script src="engine/timeline.js"></script><script src="engine/easel.js"></script><script src="engine/effects.js"></script><script src="engine/text.js"></script><script src="engine/player.js"></script><script src="engine/interface.js"></script>
+<script src="book/book.js"></script><script src="book/data/timing.js"></script><script src="book/data/maps.js"></script><script src="book/scenes.js"></script>
+<script>window.P=new LL.Player(LL.work)</script>
+</body>
+</html>

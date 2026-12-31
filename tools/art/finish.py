@@ -1,0 +1,43 @@
+"""画好的原画 -> 页面用的图。用法：finish.py <原画文件夹> <模型文件夹> <book/art> <book/data/maps.js> [名字…]
+approved.json 里每张：src 选中的原画、trim 四边裁切、w 宽、sway 会飘动的区域 [x0,y0,x1,y1,强度]、soft。
+放大（Real-ESRGAN 与 Lanczos 混合，保住笔触），另写一张灯光图 NAME.map.webp：R 远近 · G 飘动 · B 灯火。"""
+import sys,os,json,numpy as np,torch,onnxruntime as ort
+from PIL import Image,ImageDraw,ImageFilter
+torch.set_num_threads(4)
+P,M,OUT,MAPS=sys.argv[1:5]; only=set(sys.argv[5:]); HERE=os.path.dirname(os.path.abspath(__file__)); A=json.load(open(HERE+'/approved.json')); os.makedirs(OUT,exist_ok=True)
+class Net(torch.nn.Module):
+    def __init__(s):
+        super().__init__(); C=torch.nn.Conv2d; b=[C(3,64,3,1,1),torch.nn.PReLU(64)]
+        for _ in range(32): b+=[C(64,64,3,1,1),torch.nn.PReLU(64)]
+        s.body=torch.nn.ModuleList(b+[C(64,48,3,1,1)])
+    def forward(s,x):
+        o=x
+        for l in s.body:o=l(o)
+        return torch.nn.functional.pixel_shuffle(o,4)+torch.nn.functional.interpolate(x,scale_factor=4,mode='nearest')
+net=Net(); net.load_state_dict(torch.load(M+'/esr.pth',weights_only=True,map_location='cpu')['params']); net.eval(); dep=ort.InferenceSession(M+'/depth.onnx')
+def enlarge(im,w,k=.5):
+    h=round(im.height*w/im.width); L=im.resize((w,h),Image.LANCZOS)
+    if w<=im.width*1.05: return L
+    a=torch.tensor(np.asarray(im)).permute(2,0,1)[None].float()/255; out=torch.zeros(1,3,im.height*4,im.width*4); T=384
+    with torch.inference_mode():
+        for y in range(0,im.height,T):
+            for x in range(0,im.width,T):
+                y0,x0=max(0,y-12),max(0,x-12); y1,x1=min(im.height,y+T+12),min(im.width,x+T+12); r=net(a[:,:,y0:y1,x0:x1]); ye,xe=min(im.height,y+T),min(im.width,x+T)
+                out[:,:,y*4:ye*4,x*4:xe*4]=r[:,:,(y-y0)*4:(ye-y0)*4,(x-x0)*4:(xe-x0)*4]
+    e=Image.fromarray((out[0].permute(1,2,0).clamp(0,1).numpy()*255).astype('u1')).resize((w,h),Image.LANCZOS); return Image.blend(L,e,k)
+def depth(im):
+    x=np.asarray(im.resize((518,518),Image.BICUBIC)).astype('f4')/255; x=((x-[.485,.456,.406])/[.229,.224,.225]).transpose(2,0,1)[None].astype('f4'); d=dep.run(None,{'l_x_':x})[0][0]; lo,hi=np.percentile(d,[1,99]); return ((d-lo)/(hi-lo+1e-6)).clip(0,1)
+for n,j in A.items():
+    if only and n not in only: continue
+    src=f"{P}/{j.get('src',n)}.png"; dst=f'{OUT}/{n}.webp'
+    if not os.path.exists(src) or (not only and os.path.exists(dst) and os.path.getmtime(dst)>os.path.getmtime(src)): continue
+    im=Image.open(src).convert('RGB'); t=j.get('trim',[.008]*4); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
+    if j.get('flip'): im=im.transpose(Image.FLIP_LEFT_RIGHT)
+    big=enlarge(im,j.get('w',1240)); big.save(dst,quality=j.get('q',83),method=5)
+    mw=512; mh=round(512*im.height/im.width); d=Image.fromarray((depth(im)*255).astype('u1')).resize((mw,mh),Image.BICUBIC).filter(ImageFilter.GaussianBlur(j.get('soft',3)))
+    a=np.asarray(im.resize((mw,mh),Image.LANCZOS)).astype(float)/255; lum=a@[.3,.59,.11]; g=np.clip((lum-.42)*2.6,0,1)*np.clip((a[...,0]-a[...,2]-.10)*4,0,1); g=Image.fromarray((g*255).astype('u1')).filter(ImageFilter.GaussianBlur(5)); s=Image.new('L',(mw,mh),0)
+    for b in j.get('sway',[]):
+        q=Image.new('L',(mw,mh),0); ImageDraw.Draw(q).rectangle((b[0]*mw,b[1]*mh,b[2]*mw,b[3]*mh),fill=int(255*b[4])); s=Image.fromarray(np.maximum(np.asarray(s),np.asarray(q.filter(ImageFilter.GaussianBlur(9)))))
+    Image.merge('RGB',(d,s,g)).save(f'{OUT}/{n}.map.webp',quality=88,method=5); print(n,big.size,os.path.getsize(dst)//1024,'KB',flush=True)
+F=sorted(f[:-5] for f in os.listdir(OUT) if f.endswith('.webp') and not f.endswith('.map.webp') and not f.endswith('.n.webp'))
+open(MAPS,'w').write('/* 由 tools/art/finish.py 写出：哪些画带灯光图 */\nLL.work.maps='+json.dumps({n:1 for n in F if os.path.exists(f'{OUT}/{n}.map.webp')},separators=(',',':'))+';\n')
