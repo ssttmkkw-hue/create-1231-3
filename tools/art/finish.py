@@ -42,6 +42,17 @@ def shade(im,L):   # 压进暗处：[x0,y0,x1,y1,剩下几成亮]
     a=np.asarray(im).astype('f4'); H,W=a.shape[:2]
     for x0,y0,x1,y1,k in L: m=Image.new('L',(W,H),0); ImageDraw.Draw(m).ellipse((x0*W,y0*H,x1*W,y1*H),fill=255); m=np.asarray(m.filter(ImageFilter.GaussianBlur(W*.035))).astype('f4')[...,None]/255; a=a*(1-m*(1-k*np.array([.95,.97,1.08],'f4')))
     return Image.fromarray(a.clip(0,255).astype('u1'))
+def mute(im,L):   # 过艳的颜色收一收：[x0,y0,x1,y1,留几成彩度]
+    a=np.asarray(im).astype('f4'); H,W=a.shape[:2]
+    for x0,y0,x1,y1,k in L: m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rectangle((x0*W,y0*H,x1*W,y1*H),fill=255); m=np.asarray(m.filter(ImageFilter.GaussianBlur(W*.05))).astype('f4')[...,None]/255; g=(a@np.array([.3,.59,.11],'f4'))[...,None]; a=a+(g+(a-g)*k-a)*m
+    return Image.fromarray(a.clip(0,255).astype('u1'))
+def cash(im,L):   # 掌心里的铜钱换成雕好的光绪通宝：[中心x,中心y,宽,高（占画宽）,转角,第几枚]，先放的在下面
+    W,H=im.size; a=im.convert('RGB')
+    for x,y,w,h,rot,i in L:
+        c=Image.open(f'{CASH}/cash{i}.webp').convert('RGBA'); q=np.asarray(c).astype('f4'); q[...,:3]*=np.array([.80,.80,.86],'f4'); q[...,:3]=q[...,:3]*.86+q[...,:3].mean(2,keepdims=True)*.14; c=Image.fromarray(q.clip(0,255).astype('u1')).rotate(37*i,Image.BICUBIC).resize((round(w*W*2),round(h*W*2)),Image.LANCZOS).rotate(rot,Image.BICUBIC,expand=True); c=c.resize((c.width//2,c.height//2),Image.LANCZOS).filter(ImageFilter.GaussianBlur(.5))
+        o=(round(x*W-c.width/2),round(y*H-c.height/2)); m=Image.new('L',(W,H),0); m.paste(c.getchannel('A'),(o[0]+3,o[1]+6)); m=m.filter(ImageFilter.GaussianBlur(3.2)).point(lambda v:int(v*.62)); a=Image.composite(Image.new('RGB',(W,H),(30,14,10)),a,m)
+        t=Image.new('L',(W,H),0); t.paste(c.getchannel('A'),(o[0]+1,o[1]+3)); a=Image.composite(Image.new('RGB',(W,H),(62,46,24)),a,t); a.paste(c,o,c)   # 钱的厚度
+    return a
 def clone(im,L):   # 仿制图章：[目标中心x,y, 半径rx,ry, 取样偏移dx,dy]
     W,H=im.size
     for x,y,rx,ry,dx,dy in L:
@@ -56,11 +67,12 @@ def label(im,L,font):   # 模型写不对字：把坛子红纸上的假字盖掉
         rng=np.random.default_rng(7); t=np.asarray(Image.fromarray((rng.random((max(2,h//5),max(2,w//3)))*255).astype('u1')).resize((w,h),Image.BICUBIC)).astype(float)/255-.5; sh=np.linspace(1.12,.84,w)[None,:]; fill=(base*(1+t*.22)[...,None]*sh[...,None]).clip(0,255); p=Image.composite(Image.fromarray(fill.astype('u1')),p,m)
         k=Image.new('L',(w,h),0); ImageDraw.Draw(k).text((w/2,h/2),ch,font=ImageFont.truetype(font,round(R*1.28)),fill=225,anchor='mm'); k=k.rotate(rot,Image.BICUBIC).filter(ImageFilter.GaussianBlur(.7)); im.paste(Image.composite(Image.new('RGB',(w,h),(26,14,10)),p,k),box[:2])
     return im
+CASH=OUT
 for n,j in A.items():
     if only and n not in only: continue
     src=f"{P}/{j.get('src',n)}.png"; dst=f'{OUT}/{n}.webp'
     if not os.path.exists(src) or (not only and os.path.exists(dst) and os.path.getmtime(dst)>os.path.getmtime(src)): continue
-    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=douse(im,j['douse']) if j.get('douse') else im; im=shade(im,j['shade']) if j.get('shade') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
+    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=douse(im,j['douse']) if j.get('douse') else im; im=mute(im,j['mute']) if j.get('mute') else im; im=shade(im,j['shade']) if j.get('shade') else im; im=cash(im,j['cash']) if j.get('cash') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
     if j.get('flip'): im=im.transpose(Image.FLIP_LEFT_RIGHT)
     big=enlarge(im,j.get('w',1240)); big.save(dst,quality=j.get('q',83),method=5)
     mw=512; mh=round(512*im.height/im.width); d=Image.fromarray((depth(im)*255).astype('u1')).resize((mw,mh),Image.BICUBIC).filter(ImageFilter.GaussianBlur(j.get('soft',3)))
