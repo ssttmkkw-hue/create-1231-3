@@ -38,6 +38,10 @@ def douse(im,L):   # 把一块地方的灯光熄掉：暖黄压回周围的灰
     for x0,y0,x1,y1 in L:
         m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rectangle((x0*W,y0*H,x1*W,y1*H),fill=255); m=np.asarray(m.filter(ImageFilter.GaussianBlur(W*.02))).astype('f4')/255; warm=np.clip((a[...,0]-a[...,2]-18)/70,0,1)*m; lum=a@np.array([.3,.59,.11],'f4'); t=np.minimum(lum,92+lum*.12)[...,None]*np.array([1.03,1.0,.93],'f4'); a=a*(1-warm[...,None])+t*warm[...,None]
     return Image.fromarray(a.clip(0,255).astype('u1'))
+def shade(im,L):   # 压进暗处：[x0,y0,x1,y1,剩下几成亮]
+    a=np.asarray(im).astype('f4'); H,W=a.shape[:2]
+    for x0,y0,x1,y1,k in L: m=Image.new('L',(W,H),0); ImageDraw.Draw(m).ellipse((x0*W,y0*H,x1*W,y1*H),fill=255); m=np.asarray(m.filter(ImageFilter.GaussianBlur(W*.035))).astype('f4')[...,None]/255; a=a*(1-m*(1-k*np.array([.95,.97,1.08],'f4')))
+    return Image.fromarray(a.clip(0,255).astype('u1'))
 def clone(im,L):   # 仿制图章：[目标中心x,y, 半径rx,ry, 取样偏移dx,dy]
     W,H=im.size
     for x,y,rx,ry,dx,dy in L:
@@ -56,7 +60,7 @@ for n,j in A.items():
     if only and n not in only: continue
     src=f"{P}/{j.get('src',n)}.png"; dst=f'{OUT}/{n}.webp'
     if not os.path.exists(src) or (not only and os.path.exists(dst) and os.path.getmtime(dst)>os.path.getmtime(src)): continue
-    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=douse(im,j['douse']) if j.get('douse') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
+    im=Image.open(src).convert('RGB'); im=mend(im,j['mend']) if j.get('mend') else im; im=douse(im,j['douse']) if j.get('douse') else im; im=shade(im,j['shade']) if j.get('shade') else im; im=clone(im,j['clone']) if j.get('clone') else im; im=label(im,j['label'],os.environ['FONT']) if j.get('label') else im; t=j.get('trim',[.008,.008,.008,.026]); W,H=im.size; im=im.crop((round(t[0]*W),round(t[1]*H),round((1-t[2])*W),round((1-t[3])*H)))
     if j.get('flip'): im=im.transpose(Image.FLIP_LEFT_RIGHT)
     big=enlarge(im,j.get('w',1240)); big.save(dst,quality=j.get('q',83),method=5)
     mw=512; mh=round(512*im.height/im.width); d=Image.fromarray((depth(im)*255).astype('u1')).resize((mw,mh),Image.BICUBIC).filter(ImageFilter.GaussianBlur(j.get('soft',3)))

@@ -7,7 +7,7 @@ const AT={
   street:{door:[.40,.62]}, counter:{steam:[[.30,.53,.42,.40]],lamp:[.40,.30]}, bowl:{steam:[[.475,.485,.34,.38]]}, boy:{steam:[[.385,.59,.62,.50]]},
   coins:{hand:[.50,.335],grid:[[.34,.475],[.51,.480],[.68,.476],[.30,.575],[.48,.582],[.66,.578],[.26,.690],[.46,.698],[.66,.692]],size:.150},
   nail:{chars:[[.17,.500],[.39,.563],[.61,.626],[.83,.689]],size:.155}, warmbowl:{steam:[[.45,.45,.5,.5]]},
-  ledger:{board:[.5,.52,.10,0]}, wall:{board:[.466,.330,.098,0],lamp:[.16,.56],door:[.805,.297,.195,.52]},
+  ledger:{board:[.268,.440,.062,-.356,.23]}, wall:{board:[.466,.330,.098,0],lamp:[.16,.56],door:[.805,.297,.195,.52]},
 };
 const CHALK='236,231,218';
 const S=(pic,cam,o)=>Object.assign({pic,cam},o);
@@ -152,7 +152,7 @@ V.beans=T=>{ const ey=T.w('p8s2','眼睛')-.6,cv=T.w('p8s3','伸开')-.6,up=T.s(
 V.owing=T=>{ const bd=T.w('p10s1','取下')-.3,b1=T.s('p10s2')-.3,me=T.s('p10s3')-.4,go=T.w('p10s3','一个喝酒')-.5,bs=T.s('p10s5')-.3,g2=T.s('p10s7')-.35,ga=T.w('p10s7','丁举人')-.7,b3=T.s('p10s8')-.35,g4=T.s('p10s9')-.3,ga2=T.w('p10s9','后来')-.5,b5=T.s('p10s10')-.3,ga3=T.s('p10s11')-.3,b6=T.s('p10s12')-.3,g7=T.s('p10s13')-.3,en=T.s('p10s14')-.8; const night=l=>[lerp(1,.88,ramp(l,0,3)),.9,0,1]; return{
   pictures:['ledger','boy','gossip','boss','gate'],
   planes:e=>shots(e,[
-    S('ledger',[[0,[.5,.44,1.06]],[8,[.5,.46,1.18]],[14,[.5,.50,1.50]]],{at:0,glow:.35,mist:.05,mcol:[.36,.42,.55]}),
+    S('ledger',[[0,[.5,.44,1.06]],[8,[.46,.45,1.18]],[14,[.36,.45,1.46]]],{at:0,glow:.35,mist:.05,mcol:[.36,.42,.55]}),
     S('boy',[[0,[.5,.38,1.30]],[5,[.5,.36,1.40]]],{at:me,x:1.1,mist:.10,mcol:[.40,.44,.52],grade:[.80,.70,0,1]}),
     S('gossip',[[0,[.5,.44,1.06]],[7,[.5,.40,1.20]]],{at:go,x:1.1,glow:.35}),
     S('boss',[[0,[.5,.36,1.40]],[4,[.5,.36,1.45]]],{at:bs,x:.8,glow:.3}),
@@ -165,7 +165,7 @@ V.owing=T=>{ const bd=T.w('p10s1','取下')-.3,b1=T.s('p10s2')-.3,me=T.s('p10s3'
     S('gate',[[0,[.5,.47,1.75]],[4,[.5,.47,1.95]]],{at:ga3,x:.8,glow:.5,mist:.18,mcol:[.12,.15,.22],grade:[.80,.8,0,1]}),
     S('boss',[[0,[.5,.33,1.62]],[4,[.5,.33,1.68]]],{at:b6,x:.8,glow:.3}),
     S('gossip',[[0,[.5,.36,1.62]],[6,[.5,.38,1.44]]],{at:g7,x:.8,glow:.35}),
-    S('ledger',[[0,[.5,.44,1.24]],[9,[.5,.42,1.05]]],{at:en,x:2.0,glow:.35,mist:.06,mcol:[.36,.42,.55],grade:l=>[lerp(1,.82,ramp(l,1,6)),lerp(1,.7,ramp(l,1,6)),0,1]})]),
+    S('ledger',[[0,[.40,.44,1.34]],[9,[.5,.44,1.05]]],{at:en,x:2.0,glow:.35,mist:.06,mcol:[.36,.42,.55],grade:l=>[lerp(1,.82,ramp(l,1,6)),lerp(1,.7,ramp(l,1,6)),0,1]})]),
   over:e=>chalk(e,'ledger',AT.ledger.board,['孔乙己','十九文'],{a:.95*Math.max(1-ramp(e.t,me,me+1.1),ramp(e.t,en,en+2))}),
   bedList:['tavern','wind','cricket'],beds:t=>({tavern:.22*(1-ramp(t,go,go+2)),cricket:.35*(1-.6*ramp(t,go,go+3)),wind:.55*Math.max(pulse(t,ga,b3,.8,.6),pulse(t,ga2,b5,.8,.6),pulse(t,ga3,b6,.5,.5))+.12}),cues:[{path:'owing',at:T.s('p10s4')-.4,len:18,gain:.72},{path:'board2',at:b1-.2,len:5,gain:.4}],
   sfx:[{at:.9,path:'abacus',gain:.75,pan:.15},{at:bd,path:'plank',gain:.8},{at:en+1.0,path:'abacus',gain:.7,pan:.15}]}};
