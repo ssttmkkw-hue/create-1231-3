@@ -1,0 +1,10 @@
+{
+  "name": "kongxiangji",
+  "private": true,
+  "scripts": {
+    "test": "node test/run.js",
+    "sim": "node test/sim.js 400",
+    "play": "node test/play.js"
+  },
+  "devDependencies": { "playwright-core": "1.60.0" }
+}
