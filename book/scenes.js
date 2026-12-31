@@ -132,7 +132,7 @@ V.hui=T=>{ const te=T.s('p7s2')-.6,te2=T.s('p7s4')-.4,tu=T.s('p7s7')-.5,wait=T.s
     S('turned',[[0,[.46,.42,1.18]],[4,[.36,.42,1.36]]],{at:go,x:1.2,glow:.3,grade:l=>[lerp(1,.86,ramp(l,0,3)),.9,0,1]}),
     S('nail',[[0,[.5,.40,1.42]],[5,[.5,.46,1.30]]],{at:wet,x:1.0,glow:.35,relief:.4}),
     S('sigh',[[0,[.5,.40,1.08]],[14,[.5,.40,1.26]]],{at:si,x:1.6,glow:.3,mist:.08,mcol:[.42,.48,.60]})])],
-  over:e=>{const t=e.t; winewords(e,'nail',AT.nail,[0,1,2,3].map(i=>({k:ramp(t,ws+i*.62,ws+i*.62+.6,x=>clamp(x))*(t<go+1?1:0),dry:ramp(t,ws+2.6+i*.35,ws+4.4+i*.35)})));fx.dust(e,{a:.22,n:18})},
+  over:e=>{const t=e.t; winewords(e,'nail',AT.nail,[0,1,2,3].map(i=>({k:ramp(t,ws+i*.62,ws+i*.62+.6,x=>clamp(x)),dry:Math.max(ramp(t,ws+2.6+i*.35,ws+4.4+i*.35),ramp(t,go-.1,go+.5))})));fx.dust(e,{a:.22,n:18})},
   bedList:['tavern'],beds:t=>({tavern:.62-.38*ramp(t,te,te+2)}),cues:[{path:'hui',at:T.s('p7s8')-1.0,len:24,gain:.66},{path:'without',at:si+.1,len:13,gain:.75}],
   sfx:[{at:.5,path:'laugh-far',gain:.55},{at:nl,path:'nails',gain:.9},{at:T.w('p7s15','蘸了')-.05,path:'drop',gain:.7},{at:T.w('p7s14','走远')-.3,path:'cloth',gain:.5}]}};
 

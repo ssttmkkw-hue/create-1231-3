@@ -1,7 +1,7 @@
 /* 这本书的说明：名字、界面用词、注释。引擎不认识孔乙己，只认识这里。 */
 LL.work={
   id:'kongyiji', base:'book/', title:'孔乙己', author:'鲁迅', teller:'N', maxchars:42, maps:{},
-  words:{play:'播放',pause:'暂停',story:'回到画里',read:'原文'},
+  words:{play:'播放',pause:'暂停',story:'看画',read:'原文'},
   epilogueAfter:7000,
   notes:[
     {at:'p1s1',word:'曲尺形',text:'木匠用的直角尺叫曲尺。曲尺形的柜台就是转一个直角的柜台，一边当街，一边朝里。'},

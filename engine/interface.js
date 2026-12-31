@@ -7,8 +7,8 @@ class Interface{
     const p=this.p,w=this.w; $('#ticks').innerHTML=p.scenes.slice(1).map(s=>`<i style="left:${s.off/p.total*100}%"></i>`).join('');
     $('#scenelist').innerHTML=p.scenes.map((s,i)=>s.num?`<li><button data-i="${i}"><b>${s.num}</b><span>${esc(s.title)}</span><em>${mmss(s.off)}</em></button></li>`:'').join('');
     let h='',para=null; for(const s of p.scenes){ if(!s.num)continue; h+=`<section class="chap" id="read-${s.id}"><h2><span>${s.num}</span>${esc(s.title)}</h2>`; const ps=[];
-      for(const i of s.items){const pr=i.id.match(/^p\d+/)[0];if(!ps.length||ps[ps.length-1].id!==pr)ps.push({id:pr,s:[]});ps[ps.length-1].s.push(i)}
-      for(const q of ps){h+=`<p>`+q.s.map(i=>`<span class="s" data-s="${i.id}">${this.marked(i)}</span>`).join('')+'</p>'} h+='</section>'}
+      for(const i of s.items){const pr=i.id.match(/^p\d+/)[0];if(!ps.length||ps[ps.length-1].id!==pr||i.kind==='date')ps.push({id:pr,s:[],k:i.kind});ps[ps.length-1].s.push(i)}
+      for(const q of ps){h+=(q.k==='date'?`<p class="date">`:`<p>`)+q.s.map(i=>`<span class="s" data-s="${i.id}">${this.marked(i)}</span>`).join('')+'</p>'} h+='</section>'}
     $('#pages').innerHTML=h; this.rs=new Map($$('#pages .s').map(n=>[n.dataset.s,n])); 
     $('#rate').innerHTML=(w.rates||[.8,.9,1,1.15,1.3,1.5]).map(r=>`<button data-r="${r}">${r}</button>`).join('');
   }

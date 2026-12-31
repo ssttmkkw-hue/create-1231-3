@@ -125,7 +125,7 @@ class Easel{
     const m=q.map?this.get(q.map):null, pt=q.patch&&q.patch.k>0?this.get(q.patch.img):null;
     this.bind(0,e.t,u.T);this.bind(1,m?m.t:this.one,u.M);this.bind(2,pt?pt.t:this.one,u.P);this.bind(3,this.Z,u.Z);
     g.uniform4f(u.R,x,y,w,h);g.uniform2f(u.S,this.W,this.H);g.uniform1f(u.rot,q.rot||0);g.uniform4f(u.U,U[0],U[1],U[2],U[3]);
-    const F=(n,v)=>u[n]&&g.uniform1f(u[n],v), par=q.par||[0,0],br=q.breathe||[0,0,1,0],gr=q.grade||[1,1,0,1],lp=q.lamp||[0,0,1,0],pr=pt?q.patch.rect||[0,0,1,1]:[0,0,1,1],am=q.amb||[.2,.2,.3],ti=q.tint||[1,1,1],pa=q.paper||[.93,.88,.78];
+    const F=(n,v)=>u[n]&&g.uniform1f(u[n],v), par=q.par||[0,0],br=q.breathe||[0,0,1,0],gd=q.grade||[1,1,0,1],gr=[gd[1],gd[0],gd[2],gd[3]] /* grade: [亮度, 饱和度, 冷暖, 反差] */,lp=q.lamp||[0,0,1,0],pr=pt?q.patch.rect||[0,0,1,1]:[0,0,1,1],am=q.amb||[.2,.2,.3],ti=q.tint||[1,1,1],pa=q.paper||[.93,.88,.78];
     g.uniform2f(u.par,par[0],par[1]);g.uniform4f(u.br,...br);g.uniform4f(u.gr,...gr);g.uniform4f(u.lamp,...lp);g.uniform4f(u.pr,...pr);g.uniform3f(u.amb,...am);g.uniform3f(u.tint,...ti);g.uniform3f(u.paper,...pa);
     F('foc',q.focus==null?.5:q.focus);F('dof',q.dof||0);F('tim',t);F('sway',q.sway||0);F('glow',q.glow||0);F('al',a);F('pk',pt?q.patch.k:0);F('ink',q.ink==null?1:q.ink);F('rag',q.ragged||0);F('tear',q.tear==null?-1:q.tear);
     F('relief',q.relief==null?.55:q.relief);F('mist',q.mist||0);g.uniform2f(u.lit,...(q.lit||[.3,.25]));g.uniform3f(u.mcol,...(q.mcol||[.42,.47,.55]));F('fade',q.fade||0);F('hasM',m?1:0);F('grain',q.grain==null?1:q.grain);F('vig',q.vig||0);F('soft',q.soft||0);F('wipe',q.wipe==null?-1:q.wipe);

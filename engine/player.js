@@ -62,7 +62,7 @@ class Player{
       this.easel.begin(this.W,this.H,[.045,.036,.03]); let missing=false; const list=(c.planes(e)||[]).filter(Boolean), lit=e.lit;
       const put=q=>{q.img=this.img(q.pic);if(this.work.maps[q.pic])q.map=this.img(q.pic+'.map');if(this.calm){q.par=[0,0];q.sway=0;q.breathe=null} if(!q.lit)q.lit=lit; if(!this.easel.plane(q,this.tim))missing=true};
       /* 横屏：画的余光铺满四周 */
-      if(!this.portrait)for(const q of list)if(q.pic&&!q.px)put(Object.assign({},q,{px:[0,0,this.W,this.H],soft:6.2,relief:0,mist:0,grain:.5,vig:.55,grade:[(q.grade?q.grade[0]:1)*.36,.9,0,1],lamp:null,par:[0,0],cam:[q.cam?q.cam[0]:.5,q.cam?q.cam[1]:.5,1.02]}));
+      if(!this.portrait)for(const q of list)if(q.pic&&!q.px)put(Object.assign({},q,{px:[0,0,this.W,this.H],soft:6.2,relief:0,mist:0,grain:.15,vig:.75,grade:[(q.grade?q.grade[0]:1)*.46,1.2,.05,1],lamp:null,par:[0,0],cam:[q.cam?q.cam[0]:.5,q.cam?q.cam[1]:.5,1.02]}));
       for(const q of list){ if(q.sprite){this.easel.sprite(q);continue} if(q.steam){this.easel.steam(q,this.tim);continue} q.px=q.px||this.art; if(!this.portrait&&q.ragged==null)q.ragged=9*this.d; put(q);
         const ent=this.easel.tex.get(q.img); if(ent&&ent.ok)this.views[q.pic]={U:LL.Easel.view(ent.w,ent.h,q.px[2],q.px[3],q.cam||[.5,.5,1]),px:q.px} }
       $('#wait').classList.toggle('on',missing&&this.started&&(this.missFor=(this.missFor||0)+dt)>.7); if(!missing)this.missFor=0;

@@ -19,7 +19,7 @@ class Lettering{
   }
   static html(it,from=0,to=it.text.length,vert=true){
     const T=it.text; let h='',i=from; const rb=(it.rb||[]).filter(r=>r[0]>=from&&r[0]<to);
-    const one=(a,b)=>`<span class="w${T[a]==='—'?' dash':''}" data-i="${a}">${esc([...T.slice(a,b)].map(c=>vert&&VERT[c]||c).join(''))}</span>`;
+    const one=(a,b)=>`<span class="w${T[a]==='—'?' dash':''}" data-i="${a}">${T[a]==='—'?`<i style="--n:${b-a}">${T.slice(a,b)}</i>`:esc([...T.slice(a,b)].map(c=>vert&&VERT[c]||c).join(''))}</span>`;
     while(i<to){ const r=rb.find(r=>r[0]===i); if(r){h+=`<ruby>${Array.from({length:r[1]},(_,k)=>one(i+k,i+k+1)).join('')}<rt>${esc(r[2])}</rt></ruby>`;i+=r[1];continue}
       let n=1; if('—…'.includes(T[i]))while(i+n<to&&T[i+n]===T[i])n++; else if(T.codePointAt(i)>65535)n=2; h+=one(i,i+n); i+=n }
     return h }

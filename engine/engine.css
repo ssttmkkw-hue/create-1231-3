@@ -21,7 +21,7 @@ body[data-mode=read] #stage{visibility:hidden}
 .block{position:absolute;writing-mode:vertical-rl;text-orientation:mixed;font-size:var(--fs);line-height:1.82;letter-spacing:.075em;height:calc(var(--rows)*1.075em + .2em);color:var(--ivory);line-break:strict;
  text-shadow:0 0 1px #000a,0 1px 3px #000b,0 0 18px #000c,0 0 40px #0009;opacity:0;transition:opacity .9s ease;font-feature-settings:'vert' 1}
 .block.in{opacity:1}.block.out{opacity:0;transition-duration:.6s}
-.dash{letter-spacing:-.06em}.w{opacity:.40;transition:opacity .34s}.w.lit{opacity:1}
+.dash i{display:inline-block;inline-size:calc(var(--n)*1em);block-size:1em;color:transparent;font-style:normal;overflow:hidden;background:linear-gradient(var(--ivory),var(--ivory)) center/max(1px,.055em) calc(100% - .24em) no-repeat;vertical-align:middle}.w{opacity:.40;transition:opacity .34s}.w.lit{opacity:1}
 .speech{font-family:var(--kai);color:#ffe6b8;letter-spacing:.1em}
 ruby{ruby-position:over}rt{font-size:.46em;letter-spacing:0;opacity:.85;line-height:1}
 .started[data-mode=story] #letters::before{content:'';position:absolute;pointer-events:none}
@@ -82,5 +82,8 @@ body[data-mode=read] #bar{background:linear-gradient(#efe6d200,var(--leaf) 34%)}
 #note{position:fixed;z-index:9;left:50%;bottom:calc(150px + var(--sab));transform:translate(-50%,12px);width:min(430px,calc(100vw - 32px));background:#fffaf0;color:var(--ink);padding:16px 20px 18px;box-shadow:0 18px 60px #0007;opacity:0;visibility:hidden;transition:.25s;border-top:3px solid var(--red);cursor:pointer}#note.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#note h4{font:400 22px/1.4 var(--kai);color:var(--red)}#note p{font-size:17px;line-height:1.75}
 /* ── 念完以后 ── */
 #epi{position:fixed;inset:auto 0 calc(7vh + var(--sab));display:flex;gap:26px;justify-content:center;opacity:0;visibility:hidden;transition:opacity 2.5s;z-index:4}.epilogue #epi{opacity:1;visibility:visible}#epi button{min-height:46px;padding:0 10px;color:var(--ivory2);letter-spacing:.18em;text-shadow:0 1px 6px #000}#epi button:hover{color:#fff}body[data-mode=read] #epi,body[data-mode=read] #cover,body[data-mode=read] #back{display:none}
+body:not(.portrait) #cover{place-items:center;padding:0 5vw 0 var(--artr)}body:not(.portrait) #cover::before{background:none}
+#pages .dash i{background:linear-gradient(currentColor,currentColor) center/calc(100% - .1em) max(1px,.06em) no-repeat;color:var(--ink);-webkit-text-fill-color:transparent}
+#pages p.date{text-indent:0;text-align:right;color:var(--ink2);margin-top:1.6em}
 @media(max-height:480px){.lead{padding:10px 24px}#cover{padding-bottom:4vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.block{transition:opacity .3s}}
